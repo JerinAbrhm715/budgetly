@@ -1,0 +1,6 @@
+com\budgetly\Launcher.class
+com\budgetly\App.class
+com\budgetly\db\DatabaseManager$SqlFunction.class
+com\budgetly\db\DatabaseManager$SqlRunnable.class
+com\budgetly\db\DatabaseManager.class
+com\budgetly\util\AppPaths.class
