@@ -1,11 +1,19 @@
+-- =====================================================================
 -- Budgetly schema, version 1
--- Money = INTEGER minor units. Dates = 'YYYY-MM-DD'. Month keys = 'YYYY-MM'.
+-- Conventions:
+--   * Money is stored as INTEGER minor units (paise/cents). 12.50 -> 1250.
+--   * Dates are TEXT in ISO format: 'YYYY-MM-DD'. Month keys: 'YYYY-MM'.
+--   * Timestamps are TEXT from datetime('now') (UTC).
+--   * Foreign keys are enforced (DatabaseManager turns the pragma on).
+-- =====================================================================
 
+-- ---------- Settings (key/value: theme, currency, opening balance...) ----------
 CREATE TABLE IF NOT EXISTS app_setting (
     key     TEXT PRIMARY KEY,
     value   TEXT NOT NULL
 );
 
+-- ---------- Lookup tables ----------
 CREATE TABLE IF NOT EXISTS category (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     name         TEXT    NOT NULL,
@@ -29,6 +37,7 @@ CREATE TABLE IF NOT EXISTS person (
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ---------- Recurring rules (templates that generate txn rows) ----------
 CREATE TABLE IF NOT EXISTS recurring_rule (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     kind               TEXT    NOT NULL CHECK (kind IN ('EXPENSE','INCOME')),
@@ -43,6 +52,7 @@ CREATE TABLE IF NOT EXISTS recurring_rule (
     is_active          INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1))
 );
 
+-- ---------- Core ledger: money spent / money received ----------
 CREATE TABLE IF NOT EXISTS txn (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     kind               TEXT    NOT NULL CHECK (kind IN ('EXPENSE','INCOME')),
@@ -57,6 +67,7 @@ CREATE TABLE IF NOT EXISTS txn (
 CREATE INDEX IF NOT EXISTS idx_txn_date          ON txn(txn_date);
 CREATE INDEX IF NOT EXISTS idx_txn_category_date ON txn(category_id, txn_date);
 
+-- ---------- IOUs: payables (I owe) and receivables (they owe me) ----------
 CREATE TABLE IF NOT EXISTS ledger_entry (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     direction        TEXT    NOT NULL CHECK (direction IN ('PAYABLE','RECEIVABLE')),
@@ -70,6 +81,7 @@ CREATE TABLE IF NOT EXISTS ledger_entry (
 );
 CREATE INDEX IF NOT EXISTS idx_ledger_status ON ledger_entry(status, direction);
 
+-- Each partial repayment/collection is its own row (full audit trail).
 CREATE TABLE IF NOT EXISTS ledger_settlement (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     ledger_entry_id  INTEGER NOT NULL REFERENCES ledger_entry(id) ON DELETE CASCADE,
@@ -79,6 +91,7 @@ CREATE TABLE IF NOT EXISTS ledger_settlement (
 );
 CREATE INDEX IF NOT EXISTS idx_settlement_entry ON ledger_settlement(ledger_entry_id);
 
+-- ---------- Protected funds: planned / reserved future spending ----------
 CREATE TABLE IF NOT EXISTS reserved_expense (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     title          TEXT    NOT NULL,
@@ -92,6 +105,7 @@ CREATE TABLE IF NOT EXISTS reserved_expense (
     created_at     TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ---------- Budgets: one monthly limit per expense category ----------
 CREATE TABLE IF NOT EXISTS budget (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     category_id   INTEGER NOT NULL UNIQUE REFERENCES category(id) ON DELETE CASCADE,
@@ -99,6 +113,7 @@ CREATE TABLE IF NOT EXISTS budget (
     alert_at_pct  INTEGER NOT NULL DEFAULT 80 CHECK (alert_at_pct BETWEEN 1 AND 100)
 );
 
+-- ---------- Monthly archives (frozen snapshots for fast history/comparison) ----------
 CREATE TABLE IF NOT EXISTS month_archive (
     month_key              TEXT PRIMARY KEY,
     total_income_minor     INTEGER NOT NULL,
@@ -116,6 +131,7 @@ CREATE TABLE IF NOT EXISTS month_archive_category (
     PRIMARY KEY (month_key, category_id)
 );
 
+-- ---------- Views: derived numbers live in SQL so they can never drift ----------
 CREATE VIEW IF NOT EXISTS v_ledger_balance AS
 SELECT  e.id,
         e.direction,

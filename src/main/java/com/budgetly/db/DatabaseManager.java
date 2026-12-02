@@ -17,38 +17,31 @@ import java.util.Properties;
 /**
  * Single entry point for database access.
  *
- * <ul>
- *   <li>Opens connections with the right pragmas (foreign keys ON, WAL, busy timeout).</li>
- *   <li>Creates and migrates the schema using SQLite's built-in PRAGMA user_version.</li>
- *   <li>Offers {@link #inTransaction} so services can make multi-step changes atomic.</li>
- * </ul>
+ * Schema strategy: schema.sql is the frozen V1 baseline. Every later change lives in
+ * /db/migration/V{n}.sql. A fresh install runs V1 and then all migrations, so fresh and
+ * upgraded databases always end up identical.
  */
 public final class DatabaseManager {
 
-    /** Bump this when you add a migration step in {@link #migrate(Connection, int)}. */
-    static final int CURRENT_SCHEMA_VERSION = 1;
+    /** Bump this and add /db/migration/V{n}.sql whenever the schema changes. */
+    static final int CURRENT_SCHEMA_VERSION = 2;
 
-    private static final DatabaseManager INSTANCE = new DatabaseManager();
+    private static final DatabaseManager INSTANCE = new DatabaseManager(AppPaths.databaseFile());
 
     private final Path dbPath;
     private final String jdbcUrl;
     private final Properties connectionProps;
     private boolean initialized;
 
-    private DatabaseManager() {
-        this(AppPaths.databaseFile());
-    }
-
-    /** Package-private so tests can point at a temp file. */
-    DatabaseManager(Path dbPath) {
+    private DatabaseManager(Path dbPath) {
         this.dbPath = dbPath;
         this.jdbcUrl = "jdbc:sqlite:" + dbPath.toAbsolutePath();
 
         SQLiteConfig cfg = new SQLiteConfig();
         cfg.enforceForeignKeys(true);                          // OFF by default in SQLite!
-        cfg.setJournalMode(SQLiteConfig.JournalMode.WAL);      // readers don't block the writer
+        cfg.setJournalMode(SQLiteConfig.JournalMode.WAL);
         cfg.setSynchronous(SQLiteConfig.SynchronousMode.NORMAL);
-        cfg.setBusyTimeout(5_000);                             // wait up to 5s instead of failing
+        cfg.setBusyTimeout(5_000);
         this.connectionProps = cfg.toProperties();
     }
 
@@ -56,16 +49,20 @@ public final class DatabaseManager {
         return INSTANCE;
     }
 
+    /** A separate database file (used by tests so they never touch real data). */
+    public static DatabaseManager forFile(Path file) {
+        return new DatabaseManager(file);
+    }
+
     public Path getDatabasePath() {
         return dbPath;
     }
 
-    /** Opens a NEW connection. Callers must close it (use try-with-resources). */
+    /** Opens a NEW connection. Callers must close it. */
     public Connection getConnection() throws SQLException {
         return DriverManager.getConnection(jdbcUrl, connectionProps);
     }
 
-    /** Creates the schema on first run and applies pending migrations on later runs. */
     public synchronized void initialize() {
         if (initialized) return;
         try (Connection conn = getConnection()) {
@@ -75,12 +72,12 @@ public final class DatabaseManager {
                 runInTransaction(conn, () -> {
                     runScript(conn, "/db/schema.sql");
                     runScript(conn, "/db/seed.sql");
+                    migrate(conn, 1);
                     setUserVersion(conn, CURRENT_SCHEMA_VERSION);
                 });
             } else if (version < CURRENT_SCHEMA_VERSION) {
-                final int from = version;
                 runInTransaction(conn, () -> {
-                    migrate(conn, from);
+                    migrate(conn, version);
                     setUserVersion(conn, CURRENT_SCHEMA_VERSION);
                 });
             } else if (version > CURRENT_SCHEMA_VERSION) {
@@ -93,18 +90,21 @@ public final class DatabaseManager {
     }
 
     public int schemaVersion() {
+        return query(this::readUserVersion);
+    }
+
+    /** Read-only (or single-statement) work on one connection. */
+    public <T> T query(SqlFunction<Connection, T> work) {
         try (Connection conn = getConnection()) {
-            return readUserVersion(conn);
-        } catch (SQLException e) {
+            return work.apply(conn);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
             throw new IllegalStateException(e);
         }
     }
 
-    /**
-     * Runs {@code work} on one connection inside a transaction: commit if it returns,
-     * roll back if it throws. Example: recording a partial repayment should insert the
-     * settlement row AND update the entry status, or neither.
-     */
+    /** Commit if {@code work} returns, roll back if it throws. */
     public <T> T inTransaction(SqlFunction<Connection, T> work) {
         try (Connection conn = getConnection()) {
             conn.setAutoCommit(false);
@@ -128,10 +128,11 @@ public final class DatabaseManager {
 
     // ------------------------------------------------------------------ internals
 
-    /** Future schema changes go here, one "if (from < N)" block per version. */
+    /** Applies V{from+1} ... V{CURRENT} in order. */
     private void migrate(Connection conn, int from) throws SQLException {
-        // Example for later:
-        // if (from < 2) { try (Statement st = conn.createStatement()) { st.execute("ALTER TABLE ..."); } }
+        for (int v = from + 1; v <= CURRENT_SCHEMA_VERSION; v++) {
+            runScript(conn, "/db/migration/V" + v + ".sql");
+        }
     }
 
     private interface SqlRunnable { void run() throws SQLException; }
@@ -157,7 +158,7 @@ public final class DatabaseManager {
 
     private void setUserVersion(Connection conn, int version) throws SQLException {
         try (Statement st = conn.createStatement()) {
-            st.execute("PRAGMA user_version = " + version); // PRAGMAs can't take bind parameters
+            st.execute("PRAGMA user_version = " + version);
         }
     }
 
