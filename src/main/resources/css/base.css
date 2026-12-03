@@ -1,0 +1,144 @@
+/* =====================================================================
+   base.css: styles every component using THEME TOKENS only.
+   Tokens (defined per theme in theme-*.css):
+     -bg  -surface  -surface-alt  -border  -text  -text-muted
+     -accent  -accent-text  -positive  -negative  -warning
+   Segoe UI is used because its digits are tabular (equal width) by default,
+   so columns of money line up. (JavaFX has no font-variant-numeric.)
+   ===================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "System";
+    -fx-font-size: 13px;
+
+    /* Point JavaFX's built-in (Modena) controls at our tokens, so text fields,
+       combo boxes, date pickers, tables... automatically follow the theme. */
+    -fx-base: -surface-alt;
+    -fx-background: -bg;
+    -fx-control-inner-background: -surface-alt;
+    -fx-accent: -accent;
+    -fx-focus-color: -accent;
+    -fx-faint-focus-color: transparent;
+}
+
+.app-root { -fx-background-color: -bg; }
+
+.label { -fx-text-fill: -text; }
+.muted { -fx-text-fill: -text-muted; }
+.positive { -fx-text-fill: -positive; }
+.negative { -fx-text-fill: -negative; }
+.error-label { -fx-text-fill: -negative; }
+.numeric { -fx-font-family: "Segoe UI", "System"; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 0 1 0 0;
+}
+.brand-label { -fx-font-size: 18px; -fx-font-weight: bold; }
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-padding: 9 11;
+    -fx-cursor: hand;
+}
+.icon-button:hover { -fx-background-color: -surface-alt; }
+.icon-button .ikonli-font-icon { -fx-icon-color: -text; }
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-text-fill: -text-muted;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11 14;
+    -fx-graphic-text-gap: 14;
+    -fx-cursor: hand;
+    -fx-font-size: 14px;
+}
+.nav-button .ikonli-font-icon { -fx-icon-color: -text-muted; }
+.nav-button:hover { -fx-background-color: -surface-alt; -fx-text-fill: -text; }
+.nav-button:hover .ikonli-font-icon { -fx-icon-color: -text; }
+.nav-button:selected { -fx-background-color: -accent; -fx-text-fill: -accent-text; -fx-font-weight: bold; }
+.nav-button:selected .ikonli-font-icon { -fx-icon-color: -accent-text; }
+
+/* ---------- Header + cards ---------- */
+.header-title { -fx-font-size: 24px; -fx-font-weight: bold; }
+.section-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+
+.card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-padding: 18;
+}
+.kpi-card { -fx-padding: 16 18; }
+.kpi-card:hover { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.30), 18, 0.1, 0, 6); }
+.kpi-title { -fx-font-size: 12px; }
+.kpi-value { -fx-font-size: 22px; -fx-font-weight: bold; }
+.kpi-icon-wrap { -fx-background-color: -surface-alt; -fx-background-radius: 10; -fx-padding: 11; }
+.kpi-icon-wrap .ikonli-font-icon { -fx-icon-color: -accent; }
+
+.empty-state { -fx-padding: 24 0; }
+.row-separator { -fx-border-color: -border; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 8 0; }
+
+/* ---------- Buttons ---------- */
+.primary-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: -accent-text;
+    -fx-background-radius: 10;
+    -fx-padding: 9 18;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.primary-button:hover { -fx-background-color: derive(-accent, 14%); }
+.primary-button:disabled { -fx-opacity: 0.5; }
+.primary-button .ikonli-font-icon { -fx-icon-color: -accent-text; }
+
+.ghost-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: -text;
+    -fx-padding: 9 18;
+    -fx-cursor: hand;
+}
+.ghost-button:hover { -fx-background-color: -surface-alt; }
+
+.segment-button {
+    -fx-background-color: -surface-alt;
+    -fx-background-radius: 8;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 8 18;
+    -fx-cursor: hand;
+}
+.segment-button:hover { -fx-text-fill: -text; }
+.segment-button:selected { -fx-background-color: -accent; -fx-text-fill: -accent-text; -fx-font-weight: bold; }
+
+/* ---------- Inputs / tables ---------- */
+.text-field, .combo-box-base, .date-picker .text-field { -fx-background-radius: 8; }
+.text-field { -fx-padding: 8 10; }
+
+.table-view { -fx-background-color: transparent; -fx-padding: 0; }
+.table-view .column-header-background { -fx-background-color: -surface; }
+.table-view .column-header, .table-view .filler { -fx-background-color: -surface; -fx-border-color: -border; -fx-border-width: 0 0 1 0; }
+.table-view .column-header .label { -fx-text-fill: -text-muted; -fx-font-weight: bold; }
+.table-row-cell { -fx-background-color: transparent; -fx-border-color: transparent transparent -border transparent; }
+.table-row-cell:hover { -fx-background-color: -surface-alt; }
+.table-row-cell:selected { -fx-background-color: derive(-accent, -55%); }
+.table-cell { -fx-text-fill: -text; -fx-padding: 8 6; }
+
+/* ---------- Quick-add overlay ---------- */
+.scrim { -fx-background-color: rgba(0, 0, 0, 0.55); }
+.dialog-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -border;
+    -fx-border-radius: 16;
+    -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 32, 0.15, 0, 12);
+}
+.field-label { -fx-text-fill: -text-muted; -fx-font-size: 12px; }

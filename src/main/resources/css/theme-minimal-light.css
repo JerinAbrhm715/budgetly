@@ -1,0 +1,13 @@
+.root {
+    -bg: #F6F7F9;
+    -surface: #FFFFFF;
+    -surface-alt: #EEF0F3;
+    -border: #E1E4E8;
+    -text: #1F2328;
+    -text-muted: #5F6368;
+    -accent: #3B6EF5;
+    -accent-text: #FFFFFF;
+    -positive: #1E9E6A;
+    -negative: #D64545;
+    -warning: #C99700;
+}

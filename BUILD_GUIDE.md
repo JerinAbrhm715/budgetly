@@ -56,7 +56,7 @@ controller  →  service  →  dao  →  db (DatabaseManager)
 
 ---
 
-## Phase 2: Core Backend Services and Ledger Logic
+## Phase 2: Core Backend Services and Ledger Logic  ✅ (done)
 
 **Goal:** all business logic works and is testable *without any UI*.
 
@@ -92,7 +92,7 @@ Safe-to-Spend  = Total Balance − Σ ACTIVE reserved − Σ payables remaining
 
 ---
 
-## Phase 3: JavaFX Shell, Theme Engine and Animations
+## Phase 3: JavaFX Shell, Theme Engine and Animations  ✅ (done)
 
 **Goal:** a good-looking, navigable app skeleton with live theming.
 
@@ -129,6 +129,7 @@ Safe-to-Spend  = Total Balance − Σ ACTIVE reserved − Σ payables remaining
 
 **Deliverables**
 - Dashboard: spending-by-category (`PieChart`), income vs. expense trend (`LineChart`/`BarChart`), recent transactions table
+- **Ledger screen** (IOUs, partial payments, overdue highlighting) and **Planned screen** (reserve / mark spent / cancel), using the Phase 2 services
 - Budget screen: per-category limit, progress bars with colour states (normal / warning at `alert_at_pct` / over limit), overspending alert banner
 - `ArchiveService`
   - On app start, find completed months not yet archived and write `month_archive` + `month_archive_category` rows

@@ -1,41 +1,37 @@
 package com.budgetly;
 
-import com.budgetly.db.DatabaseManager;
-import com.budgetly.model.BalanceSummary;
-import com.budgetly.service.BalanceService;
-import com.budgetly.util.Money;
+import com.budgetly.ui.MainView;
 import javafx.application.Application;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
-/** Temporary window until Phase 3 builds the real UI. */
 public class App extends Application {
 
     @Override
     public void start(Stage stage) {
-        DatabaseManager db = DatabaseManager.getInstance();
-        db.initialize();
-        BalanceSummary s = new BalanceService(db).summary();
+        AppContext ctx = AppContext.create();      // opens/creates the database, builds all services
+        MainView root = new MainView(ctx);
+        Scene scene = new Scene(root, 1200, 780);
+        ctx.theme.attach(scene);                   // loads base.css + the saved theme
 
-        Label title = new Label("Budgetly: Phase 2 OK");
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-        VBox root = new VBox(10, title,
-                new Label("Database: " + db.getDatabasePath()),
-                new Label("Schema version: " + db.schemaVersion()),
-                new Label("Total balance: " + Money.format(s.totalBalanceMinor())),
-                new Label("Safe to spend: " + Money.format(s.safeToSpendMinor())),
-                new Label("Reserved: " + Money.format(s.reservedMinor())
-                        + "   |   I owe: " + Money.format(s.payablesMinor())
-                        + "   |   Owed to me: " + Money.format(s.receivablesMinor())));
-        root.setAlignment(Pos.CENTER_LEFT);
-        root.setPadding(new Insets(24));
+        // SHORTCUT = Ctrl on Windows/Linux, Cmd on macOS
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN), root::openQuickAdd);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.SHORTCUT_DOWN), root::toggleSidebar);
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.ESCAPE && root.isQuickAddOpen()) {
+                root.closeQuickAdd();
+                e.consume();
+            }
+        });
 
         stage.setTitle("Budgetly");
-        stage.setScene(new Scene(root, 700, 260));
+        stage.setMinWidth(980);
+        stage.setMinHeight(640);
+        stage.setScene(scene);
         stage.show();
     }
 

@@ -29,6 +29,16 @@ public class CategoryDao {
         }
     }
 
+    /** Every category including system and archived ones (for turning ids into names). */
+    public List<Category> findAll(Connection conn) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SELECT + " ORDER BY name");
+             ResultSet rs = ps.executeQuery()) {
+            List<Category> out = new ArrayList<>();
+            while (rs.next()) out.add(map(rs));
+            return out;
+        }
+    }
+
     public Optional<Category> findById(Connection conn, long id) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(SELECT + " WHERE id = ?")) {
             ps.setLong(1, id);

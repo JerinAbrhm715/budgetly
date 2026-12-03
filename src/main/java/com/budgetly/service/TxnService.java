@@ -70,6 +70,15 @@ public class TxnService {
         return db.query(conn -> categoryDao.findByKind(conn, kind, false));
     }
 
+    /** id -> name for every category (including system ones), for displaying transactions. */
+    public java.util.Map<Long, String> categoryNames() {
+        return db.query(conn -> {
+            java.util.Map<Long, String> map = new java.util.HashMap<>();
+            for (Category c : categoryDao.findAll(conn)) map.put(c.id(), c.name());
+            return map;
+        });
+    }
+
     // ------------------------------------------------------------------
 
     private void validate(java.sql.Connection conn, TxnKind kind, long amountMinor, long categoryId,
