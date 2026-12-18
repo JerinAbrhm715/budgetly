@@ -1,15 +1,22 @@
 package com.budgetly;
 
 import com.budgetly.db.DatabaseManager;
+import com.budgetly.service.AnalyticsService;
+import com.budgetly.service.ArchiveService;
 import com.budgetly.service.BalanceService;
+import com.budgetly.service.BudgetService;
 import com.budgetly.service.LedgerService;
+import com.budgetly.service.RecurringService;
 import com.budgetly.service.ReservedExpenseService;
 import com.budgetly.service.SettingsService;
 import com.budgetly.service.TxnService;
 import com.budgetly.theme.ThemeManager;
+import com.budgetly.util.FxAsync;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+
+import java.time.LocalDate;
 
 /**
  * The one object that holds every service. Views receive it in their constructor
@@ -26,6 +33,10 @@ public final class AppContext {
     public final LedgerService ledger;
     public final ReservedExpenseService reserved;
     public final BalanceService balance;
+    public final BudgetService budgets;
+    public final RecurringService recurring;
+    public final ArchiveService archive;
+    public final AnalyticsService analytics;
     public final SettingsService settings;
     public final ThemeManager theme;
 
@@ -37,6 +48,10 @@ public final class AppContext {
         this.ledger = new LedgerService(db);
         this.reserved = new ReservedExpenseService(db);
         this.balance = new BalanceService(db);
+        this.budgets = new BudgetService(db);
+        this.recurring = new RecurringService(db);
+        this.archive = new ArchiveService(db);
+        this.analytics = new AnalyticsService(db, archive);
         this.settings = new SettingsService(db);
         this.theme = new ThemeManager(settings);
     }
@@ -45,6 +60,16 @@ public final class AppContext {
         DatabaseManager db = DatabaseManager.getInstance();
         db.initialize();
         return new AppContext(db);
+    }
+
+    /**
+     * Work to do each time the app starts, in the background: create any recurring transactions that have
+     * come due (including ones missed while the app was closed). Views refresh themselves if anything was added.
+     */
+    public void runStartupTasks() {
+        FxAsync.run(() -> recurring.generateDue(LocalDate.now()), created -> {
+            if (created > 0) notifyDataChanged();
+        });
     }
 
     public ReadOnlyIntegerProperty dataVersionProperty() {

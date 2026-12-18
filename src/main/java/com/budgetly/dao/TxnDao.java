@@ -18,17 +18,36 @@ import java.util.Optional;
 public class TxnDao {
 
     public long insert(Connection conn, Txn t) throws SQLException {
+        return insert(conn, t, null);
+    }
+
+    /** recurringRuleId links a generated transaction back to the rule that created it (may be null). */
+    public long insert(Connection conn, Txn t, Long recurringRuleId) throws SQLException {
         try (PreparedStatement ps = Jdbc.prepareInsert(conn,
-                "INSERT INTO txn(kind, amount_minor, category_id, payment_method_id, txn_date, note) " +
-                "VALUES(?,?,?,?,?,?)")) {
+                "INSERT INTO txn(kind, amount_minor, category_id, payment_method_id, txn_date, note, recurring_rule_id) " +
+                "VALUES(?,?,?,?,?,?,?)")) {
             ps.setString(1, t.kind().name());
             ps.setLong(2, t.amountMinor());
             ps.setLong(3, t.categoryId());
             Jdbc.setLongOrNull(ps, 4, t.paymentMethodId());
             ps.setString(5, t.date().toString());
             ps.setString(6, t.note());
+            Jdbc.setLongOrNull(ps, 7, recurringRuleId);
             ps.executeUpdate();
             return Jdbc.generatedId(ps);
+        }
+    }
+
+    /** Net cash movement (income minus expenses, ALL categories) up to and including a date. */
+    public long netUpTo(Connection conn, LocalDate to) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT COALESCE(SUM(CASE kind WHEN 'INCOME' THEN amount_minor ELSE -amount_minor END), 0) " +
+                "FROM txn WHERE txn_date <= ?")) {
+            ps.setString(1, to.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getLong(1);
+            }
         }
     }
 

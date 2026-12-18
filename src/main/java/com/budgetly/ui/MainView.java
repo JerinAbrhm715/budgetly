@@ -2,8 +2,11 @@ package com.budgetly.ui;
 
 import com.budgetly.AppContext;
 import com.budgetly.model.BalanceSummary;
+import com.budgetly.ui.view.BudgetsView;
+import com.budgetly.ui.view.CompareView;
 import com.budgetly.ui.view.DashboardView;
-import com.budgetly.ui.view.PlaceholderView;
+import com.budgetly.ui.view.LedgerView;
+import com.budgetly.ui.view.PlannedView;
 import com.budgetly.ui.view.SettingsView;
 import com.budgetly.ui.view.TransactionsView;
 import com.budgetly.util.AnimationUtil;
@@ -50,16 +53,15 @@ public final class MainView extends StackPane {
                 new NavItem("ledger", "Ledger", "fas-handshake"),
                 new NavItem("planned", "Planned", "fas-calendar-check"),
                 new NavItem("budgets", "Budgets", "fas-chart-pie"),
+                new NavItem("compare", "Compare", "fas-chart-bar"),
                 new NavItem("settings", "Settings", "fas-cog"));
 
         router.register("dashboard", () -> new DashboardView(ctx));
         router.register("transactions", () -> new TransactionsView(ctx));
-        router.register("ledger", () -> new PlaceholderView("fas-handshake", "Ledger",
-                "The ledger engine (IOUs, partial payments) is already built and tested. Its screen arrives in Phase 4."));
-        router.register("planned", () -> new PlaceholderView("fas-calendar-check", "Planned & Reserved",
-                "Reserved spending logic is built and tested. Its screen arrives in Phase 4."));
-        router.register("budgets", () -> new PlaceholderView("fas-chart-pie", "Budgets",
-                "Category limits, progress bars and overspending alerts arrive in Phase 4."));
+        router.register("ledger", () -> new LedgerView(ctx));
+        router.register("planned", () -> new PlannedView(ctx));
+        router.register("budgets", () -> new BudgetsView(ctx));
+        router.register("compare", () -> new CompareView(ctx));
         router.register("settings", () -> new SettingsView(ctx));
 
         sidebar = new Sidebar(items, item -> {

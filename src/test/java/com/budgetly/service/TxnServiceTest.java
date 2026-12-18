@@ -33,7 +33,7 @@ class TxnServiceTest {
 
     @Test
     void freshDatabaseIsMigratedAndSeeded() {
-        assertEquals(2, db.schemaVersion());
+        assertEquals(3, db.schemaVersion());
         assertEquals(11, txns.categories(TxnKind.EXPENSE).size());   // system categories are hidden
         assertEquals(5, txns.categories(TxnKind.INCOME).size());
     }

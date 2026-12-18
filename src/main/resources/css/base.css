@@ -142,3 +142,57 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 32, 0.15, 0, 12);
 }
 .field-label { -fx-text-fill: -text-muted; -fx-font-size: 12px; }
+
+/* =====================================================================
+   Phase 4 additions
+   ===================================================================== */
+
+/* ---------- Scroll panes, dialogs ---------- */
+.scroll-pane.edge-to-edge { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-pane.edge-to-edge > .viewport { -fx-background-color: transparent; }
+.scroll-bar:vertical, .scroll-bar:horizontal { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: -border; -fx-background-radius: 6; }
+
+.dialog-pane { -fx-background-color: -surface; }
+.dialog-pane > .content.label { -fx-text-fill: -text; }
+.dialog-pane > .button-bar > .container { -fx-background-color: -surface; }
+
+/* ---------- Progress bars (budgets, ledger) ---------- */
+.progress-bar > .track { -fx-background-color: -surface-alt; -fx-background-radius: 8; -fx-background-insets: 0; }
+.progress-bar > .bar { -fx-background-radius: 8; -fx-background-insets: 0; -fx-padding: 0.35em; }
+.progress-bar.level-ok { -fx-accent: -positive; }
+.progress-bar.level-warning { -fx-accent: -warning; }
+.progress-bar.level-over { -fx-accent: -negative; }
+
+.alert-banner {
+    -fx-background-color: derive(-warning, -70%);
+    -fx-background-radius: 12;
+    -fx-border-color: -warning;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16;
+}
+.warning-text { -fx-text-fill: -warning; }
+.stat-value { -fx-font-size: 20px; -fx-font-weight: bold; }
+
+/* ---------- Charts ---------- */
+.chart { -fx-background-color: transparent; }
+.chart-content { -fx-padding: 0; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-legend { -fx-background-color: transparent; }
+.chart-legend-item { -fx-text-fill: -text-muted; }
+.axis { -fx-tick-label-fill: -text-muted; -fx-border-color: transparent; }
+.axis-label { -fx-text-fill: -text-muted; }
+.chart-vertical-grid-lines { -fx-stroke: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: -border; }
+.chart-horizontal-zero-line, .chart-vertical-zero-line { -fx-stroke: -border; }
+.chart-pie-label { -fx-text-fill: -text; }
+
+/* bar/legend colours by series (series 0 = first series added to the chart) */
+.trend-chart .default-color0.chart-bar { -fx-bar-fill: -positive; }
+.trend-chart .default-color1.chart-bar { -fx-bar-fill: -negative; }
+.trend-chart .default-color0.chart-legend-item-symbol { -fx-background-color: -positive; }
+.trend-chart .default-color1.chart-legend-item-symbol { -fx-background-color: -negative; }
+.compare-chart .default-color0.chart-bar { -fx-bar-fill: -text-muted; }
+.compare-chart .default-color1.chart-bar { -fx-bar-fill: -accent; }
+.compare-chart .default-color0.chart-legend-item-symbol { -fx-background-color: -text-muted; }
+.compare-chart .default-color1.chart-legend-item-symbol { -fx-background-color: -accent; }

@@ -27,6 +27,7 @@ public final class Dialogs {
         if (owner != null && owner.getScene() != null) {
             alert.initOwner(owner.getScene().getWindow());
             alert.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+            alert.getDialogPane().setStyle(owner.getScene().getRoot().getStyle());   // custom accent/background
         }
     }
 }

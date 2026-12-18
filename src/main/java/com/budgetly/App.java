@@ -33,6 +33,7 @@ public class App extends Application {
         stage.setMinHeight(640);
         stage.setScene(scene);
         stage.show();
+        ctx.runStartupTasks();                     // recurring transactions that came due
     }
 
     public static void main(String[] args) {

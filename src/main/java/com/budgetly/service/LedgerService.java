@@ -115,6 +115,10 @@ public class LedgerService {
         return list(null, true).stream().filter(e -> e.isOverdue(today)).toList();
     }
 
+    public List<com.budgetly.model.Person> people() {
+        return db.query(personDao::findAll);
+    }
+
     public List<LedgerSettlement> settlements(long entryId) {
         return db.query(conn -> ledgerDao.findSettlements(conn, entryId));
     }

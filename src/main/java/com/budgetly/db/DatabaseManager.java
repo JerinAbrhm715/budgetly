@@ -24,7 +24,7 @@ import java.util.Properties;
 public final class DatabaseManager {
 
     /** Bump this and add /db/migration/V{n}.sql whenever the schema changes. */
-    static final int CURRENT_SCHEMA_VERSION = 2;
+    static final int CURRENT_SCHEMA_VERSION = 3;
 
     private static final DatabaseManager INSTANCE = new DatabaseManager(AppPaths.databaseFile());
 
@@ -162,18 +162,36 @@ public final class DatabaseManager {
         }
     }
 
-    /** Executes a classpath .sql file: drops "--" comment lines, splits on ';'. */
+    /**
+     * Executes a classpath .sql file. Rules: "--" comment lines are skipped; a statement ends at a line
+     * ending with ';'. The exception is CREATE TRIGGER, whose body contains ';' and which therefore
+     * ends at a line that is exactly "END;".
+     */
     private void runScript(Connection conn, String resource) throws SQLException {
-        String sql = readResource(resource);
-        StringBuilder cleaned = new StringBuilder();
-        for (String line : sql.split("\\R")) {
-            if (!line.strip().startsWith("--")) cleaned.append(line).append('\n');
-        }
+        StringBuilder stmt = new StringBuilder();
+        boolean trigger = false;
         try (Statement st = conn.createStatement()) {
-            for (String stmt : cleaned.toString().split(";")) {
-                if (!stmt.isBlank()) st.execute(stmt.strip());
+            for (String raw : readResource(resource).split("\\R")) {
+                String line = raw.strip();
+                if (line.isEmpty() || line.startsWith("--")) continue;
+                if (stmt.length() == 0 && line.toUpperCase().startsWith("CREATE TRIGGER")) trigger = true;
+                stmt.append(raw).append('\n');
+
+                boolean end = trigger ? line.equalsIgnoreCase("END;") : line.endsWith(";");
+                if (end) {
+                    execute(st, stmt.toString());
+                    stmt.setLength(0);
+                    trigger = false;
+                }
             }
+            if (!stmt.toString().isBlank()) execute(st, stmt.toString());
         }
+    }
+
+    private void execute(Statement st, String sql) throws SQLException {
+        String trimmed = sql.strip();
+        if (trimmed.endsWith(";")) trimmed = trimmed.substring(0, trimmed.length() - 1);
+        st.execute(trimmed);
     }
 
     private String readResource(String path) {

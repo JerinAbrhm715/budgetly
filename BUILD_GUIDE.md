@@ -123,7 +123,7 @@ Safe-to-Spend  = Total Balance − Σ ACTIVE reserved − Σ payables remaining
 
 ---
 
-## Phase 4: Dashboard, Analytics and Month-over-Month Comparison
+## Phase 4: Dashboard, Analytics and Month-over-Month Comparison  ✅ (done)
 
 **Goal:** turn the data into insight.
 
@@ -132,8 +132,9 @@ Safe-to-Spend  = Total Balance − Σ ACTIVE reserved − Σ payables remaining
 - **Ledger screen** (IOUs, partial payments, overdue highlighting) and **Planned screen** (reserve / mark spent / cancel), using the Phase 2 services
 - Budget screen: per-category limit, progress bars with colour states (normal / warning at `alert_at_pct` / over limit), overspending alert banner
 - `ArchiveService`
-  - On app start, find completed months not yet archived and write `month_archive` + `month_archive_category` rows
-  - Archive is a **snapshot** (fast history); live months are computed from `txn`
+  - Completed months are frozen into `month_archive` + `month_archive_category`; the current month is always computed live
+  - **Edit policy:** database triggers (migration V3) delete the archive of any month whose data changes, plus all later months (closing balances cascade). Missing archives are rebuilt automatically on the next read
+- `RecurringService`: rules that create transactions automatically, including missed ones
 - Comparison view: pick two or more months, show grouped bar chart and a variance table
 
 ```
