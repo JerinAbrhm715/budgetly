@@ -3,6 +3,7 @@ package com.budgetly;
 import com.budgetly.ui.MainView;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
@@ -28,6 +29,11 @@ public class App extends Application {
             }
         });
 
+        try (var icon = App.class.getResourceAsStream("/icons/app.png")) {
+            if (icon != null) stage.getIcons().add(new Image(icon));
+        } catch (java.io.IOException ignored) {
+            // the icon is cosmetic
+        }
         stage.setTitle("Budgetly");
         stage.setMinWidth(980);
         stage.setMinHeight(640);

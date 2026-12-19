@@ -157,43 +157,35 @@ variance % = (current − previous) / previous × 100     (guard against previou
 
 ---
 
-## Phase 5: Reports and Windows Packaging
+## Phase 5: Reports and Windows Packaging  ✅ (done)
 
 **Goal:** export data and ship a standalone Windows installer.
 
 **Deliverables**
-- `ReportService`
-  - **PDF** (OpenPDF): title, period, summary (income / expense / net), category table, transaction list
-  - **CSV** (commons-csv): all transactions in the range
-  - **Excel** (Apache POI): `.xlsx` with a Summary sheet and a Transactions sheet
-- Export dialog: monthly or custom date range, `FileChooser` for the save location
-- Packaging
-  - `maven-shade-plugin` (or copy dependencies) to build the app JAR
-  - `jpackage` to create the installer:
+- `ReportService` gathers one `ReportData` object, so every format shows identical numbers
+  (opening + income - spending + collected - repaid = closing, verified by tests)
+- Writers in `com.budgetly.report`: `PdfReportWriter` (OpenPDF), `ExcelReportWriter` (Apache POI), `CsvReportWriter` (commons-csv)
+- **Reports** screen: period presets (this/last month, last 3 months, this year, custom), live preview, three export buttons, "Open file"
+- App icon (`packaging/budgetly.ico`, window icon in `resources/icons`)
+- `maven-shade-plugin` builds one self-contained jar; `packaging/package-windows.ps1` runs `jpackage`
 
-```bat
-jpackage ^
-  --type exe ^
-  --name Budgetly ^
-  --app-version 1.0.0 ^
-  --input target\libs ^
-  --main-jar budgetly-1.0.0.jar ^
-  --main-class com.budgetly.Launcher ^
-  --module-path "%JAVAFX_JMODS%" ^
-  --add-modules javafx.controls,javafx.fxml ^
-  --icon src\main\resources\icon.ico ^
-  --win-shortcut --win-menu --win-dir-chooser
+**Build the app**
+```powershell
+.\packaging\package-windows.ps1                 # app-image: a folder with Budgetly.exe (needs only the JDK)
+.\packaging\package-windows.ps1 -Type exe       # installer (also needs WiX Toolset 3.x on PATH)
 ```
 
 **You learn**
-- Generating PDFs and spreadsheets programmatically
-- Why the shaded JAR needs `Launcher`
-- `jpackage`, bundled runtimes, installers
+- Generating PDFs and spreadsheets programmatically; why fonts must be embedded for the rupee sign
+- CSV byte-order marks and formula-injection protection
+- Fat jars, merged `META-INF/services` files, and the `Launcher` trick
+- `jpackage`: private runtime, `--add-modules`, upgrade UUIDs
 
 **Done when**
-- [ ] A June report PDF matches the numbers on screen
-- [ ] CSV opens correctly in Excel (UTF-8 with BOM if you use ₹ or other symbols)
-- [ ] Installer works on a machine that has **no Java installed**
+- [ ] A report PDF's numbers match the Reports preview
+- [ ] The CSV opens in Excel with correct symbols and the rupee amounts sum correctly
+- [ ] `Budgetly.exe` from the app-image runs on a PC with **no Java installed**
+- [ ] The installer adds a Start-menu entry and a desktop shortcut, and uninstalling removes them
 
 ---
 

@@ -29,11 +29,16 @@ C:\dev\budgetly\src\main\java\com\budgetly\model\MonthSummary.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\package-info.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\Person.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\RecurringRule.java
+C:\dev\budgetly\src\main\java\com\budgetly\model\ReportData.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\ReservedExpense.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\ReservedStatus.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\Txn.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\TxnFilter.java
 C:\dev\budgetly\src\main\java\com\budgetly\model\TxnKind.java
+C:\dev\budgetly\src\main\java\com\budgetly\report\CsvReportWriter.java
+C:\dev\budgetly\src\main\java\com\budgetly\report\ExcelReportWriter.java
+C:\dev\budgetly\src\main\java\com\budgetly\report\PdfReportWriter.java
+C:\dev\budgetly\src\main\java\com\budgetly\report\ReportFonts.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\AnalyticsService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\ArchiveService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\BalanceService.java
@@ -41,6 +46,7 @@ C:\dev\budgetly\src\main\java\com\budgetly\service\BudgetService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\LedgerService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\package-info.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\RecurringService.java
+C:\dev\budgetly\src\main\java\com\budgetly\service\ReportService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\ReservedExpenseService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\SettingsService.java
 C:\dev\budgetly\src\main\java\com\budgetly\service\TxnService.java
@@ -62,6 +68,7 @@ C:\dev\budgetly\src\main\java\com\budgetly\ui\view\DashboardView.java
 C:\dev\budgetly\src\main\java\com\budgetly\ui\view\LedgerView.java
 C:\dev\budgetly\src\main\java\com\budgetly\ui\view\PlaceholderView.java
 C:\dev\budgetly\src\main\java\com\budgetly\ui\view\PlannedView.java
+C:\dev\budgetly\src\main\java\com\budgetly\ui\view\ReportsView.java
 C:\dev\budgetly\src\main\java\com\budgetly\ui\view\SettingsView.java
 C:\dev\budgetly\src\main\java\com\budgetly\ui\view\TransactionsView.java
 C:\dev\budgetly\src\main\java\com\budgetly\ui\ViewRouter.java

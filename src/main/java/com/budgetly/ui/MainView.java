@@ -7,6 +7,7 @@ import com.budgetly.ui.view.CompareView;
 import com.budgetly.ui.view.DashboardView;
 import com.budgetly.ui.view.LedgerView;
 import com.budgetly.ui.view.PlannedView;
+import com.budgetly.ui.view.ReportsView;
 import com.budgetly.ui.view.SettingsView;
 import com.budgetly.ui.view.TransactionsView;
 import com.budgetly.util.AnimationUtil;
@@ -54,6 +55,7 @@ public final class MainView extends StackPane {
                 new NavItem("planned", "Planned", "fas-calendar-check"),
                 new NavItem("budgets", "Budgets", "fas-chart-pie"),
                 new NavItem("compare", "Compare", "fas-chart-bar"),
+                new NavItem("reports", "Reports", "fas-file-export"),
                 new NavItem("settings", "Settings", "fas-cog"));
 
         router.register("dashboard", () -> new DashboardView(ctx));
@@ -62,6 +64,7 @@ public final class MainView extends StackPane {
         router.register("planned", () -> new PlannedView(ctx));
         router.register("budgets", () -> new BudgetsView(ctx));
         router.register("compare", () -> new CompareView(ctx));
+        router.register("reports", () -> new ReportsView(ctx));
         router.register("settings", () -> new SettingsView(ctx));
 
         sidebar = new Sidebar(items, item -> {

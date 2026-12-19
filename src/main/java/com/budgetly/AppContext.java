@@ -7,6 +7,7 @@ import com.budgetly.service.BalanceService;
 import com.budgetly.service.BudgetService;
 import com.budgetly.service.LedgerService;
 import com.budgetly.service.RecurringService;
+import com.budgetly.service.ReportService;
 import com.budgetly.service.ReservedExpenseService;
 import com.budgetly.service.SettingsService;
 import com.budgetly.service.TxnService;
@@ -37,6 +38,7 @@ public final class AppContext {
     public final RecurringService recurring;
     public final ArchiveService archive;
     public final AnalyticsService analytics;
+    public final ReportService reports;
     public final SettingsService settings;
     public final ThemeManager theme;
 
@@ -52,6 +54,7 @@ public final class AppContext {
         this.recurring = new RecurringService(db);
         this.archive = new ArchiveService(db);
         this.analytics = new AnalyticsService(db, archive);
+        this.reports = new ReportService(db);
         this.settings = new SettingsService(db);
         this.theme = new ThemeManager(settings);
     }
