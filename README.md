@@ -6,12 +6,20 @@ Everything runs offline on your PC and your data stays in a single local databas
 Besides income and spending, Budgetly tracks **money you owe** and **money owed to you**, lets you **reserve money for planned expenses**, and shows a **Safe-to-Spend** balance so you don't accidentally spend funds that are already spoken for.
 
 <!--
-Add screenshots after you take them (put the files in docs/screenshots/):
+Add screenshots after you take them (put the files in docs/screenshots/), then delete these comment markers:
 
 ![Dashboard](docs/screenshots/dashboard.png)
 ![Budgets](docs/screenshots/budgets.png)
 ![Reports](docs/screenshots/reports.png)
 -->
+
+## Download
+
+Get **Budgetly-1.0.0.exe** from the [latest release](../../releases/latest), run it, and start Budgetly from the Start menu or the desktop shortcut. No Java installation is required.
+
+- The installer installs for the current user only, so it does not need administrator rights.
+- Windows may show **"Windows protected your PC"** because the installer is not code-signed. Click **More info → Run anyway**.
+- Uninstall any time from **Windows Settings → Apps**. Your data file is kept (see [Where your data lives](#where-your-data-lives)).
 
 ## Features
 
@@ -51,10 +59,10 @@ Add screenshots after you take them (put the files in docs/screenshots/):
 | Reports | OpenPDF, Apache POI, Apache Commons CSV |
 | Icons | Ikonli (Font Awesome 5) |
 | Build | Maven (`maven-shade-plugin` for a single runnable jar) |
-| Packaging | `jpackage` (standalone Windows app with its own Java runtime) |
+| Packaging | `jpackage` + WiX Toolset (standalone Windows installer with its own Java runtime) |
 | Tests | JUnit 5 (55 tests against a real temporary SQLite database) |
 
-## Getting started
+## Building from source
 
 ### Requirements
 - **JDK 21+** (a full JDK, not just a JRE)
@@ -73,8 +81,8 @@ mvn javafx:run
 mvn clean test
 ```
 
-### Build a standalone Windows app
-This produces a folder containing `Budgetly.exe` with its own bundled Java runtime, so it runs on PCs that have no Java installed.
+### Build the standalone app
+This produces a folder containing `Budgetly.exe` with its own bundled Java runtime, so it runs on PCs that have no Java installed. It needs only the JDK.
 
 ```powershell
 .\packaging\package-windows.ps1
@@ -82,13 +90,20 @@ This produces a folder containing `Budgetly.exe` with its own bundled Java runti
 
 The result is in `target\installer\Budgetly\Budgetly.exe`.
 
-Optionally, build a double-click installer (requires [WiX Toolset 3.x](https://github.com/wixtoolset/wix3/releases) on your `PATH`):
+### Build the installer
+This creates the same single-file installer that is published on the Releases page. It additionally requires
+[WiX Toolset **3.x**](https://github.com/wixtoolset/wix3/releases) (version 3, not 4 or 5, which JDK 21's `jpackage` cannot use) on your `PATH`. Restart your terminal after installing WiX.
 
 ```powershell
 .\packaging\package-windows.ps1 -Type exe
 ```
 
-> Tip: keep the project in a normal folder such as `C:\dev\budgetly`. Folders synced by OneDrive can lock Maven's `target` directory and cause build errors.
+The installer is created at `target\installer\Budgetly-1.0.0.exe`. The version number comes from `pom.xml`.
+
+> **Tips**
+> - Keep the project in a normal folder such as `C:\dev\budgetly`. Folders synced by OneDrive can lock Maven's `target` directory and cause build errors.
+> - Close any running copy of Budgetly started from `target\installer` before rebuilding, otherwise Maven cannot delete its files. Test the installed copy from the Start menu instead.
+> - If PowerShell refuses to run the script, use `Set-ExecutionPolicy -Scope Process Bypass` first.
 
 ## Where your data lives
 
@@ -98,7 +113,7 @@ Budgetly stores everything in one SQLite file:
 %APPDATA%\Budgetly\budgetly.db
 ```
 
-Copy that file to back up your data. Delete it to start fresh. Nothing is sent over the network.
+Copy that file to back up your data. Delete it to start fresh. Nothing is sent over the network, and uninstalling the app does not delete this file.
 
 ## Project structure
 
@@ -138,6 +153,7 @@ packaging/        jpackage script and app icon
 - One budget limit per category, applied to every month
 - No payment-method field in the quick-add form yet
 - Single user, no sync between devices
+- The installer is not code-signed, so Windows SmartScreen shows a warning on first run
 
 ## Roadmap ideas
 
